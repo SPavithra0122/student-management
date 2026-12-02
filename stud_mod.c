@@ -2,10 +2,11 @@
 
 void modifyNode(SLL *head)
 {
-    SLL *temp, *check;
-    int choice, oldroll, newroll;
-    char oldname[50], newname[50];
-    float oldpercentage, newpercentage;
+    SLL *temp;
+    int choice, option, roll, count;
+    int useName = 0, useMarks = 0, useRoll = 0;
+    char name[50];
+    float percentage;
 
     if(head == NULL)
     {
@@ -13,98 +14,167 @@ void modifyNode(SLL *head)
         return;
     }
 
-    printf("\n1. Modify Roll Number\n");
-    printf("2. Modify Name\n");
-    printf("3. Modify Percentage\n");
-    printf("Enter choice: ");
+    printf("\n***** MODIFY RECORD *****\n");
+    printf("1. Search by Roll Number\n");
+    printf("2. Search by Name\n");
+    printf("3. Search by Percentage\n");
+
+    printf("Enter your choice: ");
     scanf("%d", &choice);
 
-    if(choice < 1 || choice > 3)
+    if(choice == 1)
+    {
+        printf("Enter roll number: ");
+        scanf("%d", &roll);
+        useRoll = 1;
+    }
+    else if(choice == 2)
+    {
+        printf("Enter student name: ");
+        scanf(" %[^\n]", name);
+        useName = 1;
+    }
+    else if(choice == 3)
+    {
+        printf("Enter percentage: ");
+        scanf("%f", &percentage);
+        useMarks = 1;
+    }
+    else
     {
         printf("Invalid choice\n");
         return;
     }
 
+    while(1)
+    {
+        count = 0;
+        temp = head;
+
+        while(temp != NULL)
+        {
+            if((!useName || strcmp(temp->name, name) == 0) &&
+               (!useMarks || temp->percentage == percentage) &&
+               (!useRoll || temp->rollno == roll))
+            {
+                count++;
+            }
+
+            temp = temp->next;
+        }
+
+        if(count == 0)
+        {
+            printf("Record not found\n");
+            return;
+        }
+
+        if(count == 1)
+            break;
+
+        printf("\nMultiple records found!\n");
+        printf("Roll No\tName\t\tPercentage\n");
+
+        temp = head;
+
+        while(temp != NULL)
+        {
+            if((!useName || strcmp(temp->name, name) == 0) &&
+               (!useMarks || temp->percentage == percentage) &&
+               (!useRoll || temp->rollno == roll))
+            {
+                printf("%d\t%-15s%.2f\n",
+                       temp->rollno, temp->name,
+                       temp->percentage);
+            }
+
+            temp = temp->next;
+        }
+
+        if(useName && !useMarks)
+        {
+            printf("\n1. Modify by Percentage\n");
+            printf("2. Modify by Roll Number\n");
+        }
+        else if(useMarks && !useName)
+        {
+            printf("\n1. Modify by Name\n");
+            printf("2. Modify by Roll Number\n");
+        }
+        else
+        {
+            printf("Enter roll number: ");
+            scanf("%d", &roll);
+            useRoll = 1;
+            continue;
+        }
+
+        printf("Enter your choice: ");
+        scanf("%d", &option);
+
+        if(option == 1)
+        {
+            if(useName)
+            {
+                printf("Enter percentage: ");
+                scanf("%f", &percentage);
+                useMarks = 1;
+            }
+            else
+            {
+                printf("Enter student name: ");
+                scanf(" %49[^\n]", name);
+                useName = 1;
+            }
+        }
+        else if(option == 2)
+        {
+            printf("Enter roll number: ");
+            scanf("%d", &roll);
+            useRoll = 1;
+        }
+        else
+        {
+            printf("Invalid choice\n");
+            return;
+        }
+    }
+
     temp = head;
 
-    if(choice == 1)
+    while(temp != NULL)
     {
-        printf("Enter old roll number: ");
-        scanf("%d", &oldroll);
-
-        while(temp != NULL)
+        if((!useName || strcmp(temp->name, name) == 0) &&
+           (!useMarks || temp->percentage == percentage) &&
+           (!useRoll || temp->rollno == roll))
         {
-            if(temp->rollno == oldroll)
-            {
-                printf("Enter new roll number: ");
-                scanf("%d", &newroll);
+            printf("\nWhat do you want to modify?\n");
+            printf("1. Modify Name\n");
+            printf("2. Modify Percentage\n");
 
-                check = head;
+            printf("Enter your choice: ");
+            scanf("%d", &option);
 
-                while(check != NULL)
-                {
-                    if(check->rollno == newroll)
-                    {
-                        printf("Roll number already exists\n");
-                        return;
-                    }
-
-                    check = check->next;
-                }
-
-                temp->rollno = newroll;
-
-                printf("Roll number modified successfully\n");
-                return;
-            }
-
-            temp = temp->next;
-        }
-    }
-
-    else if(choice == 2)
-    {
-        printf("Enter old name: ");
-        scanf(" %49[^\n]", oldname);
-
-        while(temp != NULL)
-        {
-            if(strcmp(temp->name, oldname) == 0)
+            if(option == 1)
             {
                 printf("Enter new name: ");
-                scanf(" %49[^\n]", newname);
-
-                strcpy(temp->name, newname);
-
-                printf("Name modified successfully\n");
-                return;
+                scanf(" %[^\n]", temp->name);
             }
-
-            temp = temp->next;
-        }
-    }
-
-    else if(choice == 3)
-    {
-        printf("Enter old percentage: ");
-        scanf("%f", &oldpercentage);
-
-        while(temp != NULL)
-        {
-            if(temp->percentage == oldpercentage)
+            else if(option == 2)
             {
                 printf("Enter new percentage: ");
-                scanf("%f", &newpercentage);
-
-                temp->percentage = newpercentage;
-
-                printf("Percentage modified successfully\n");
+                scanf("%f", &temp->percentage);
+            }
+            else
+            {
+                printf("Invalid choice\n");
                 return;
             }
 
-            temp = temp->next;
+            printf("Record modified successfully\n");
+            return;
         }
-    }
 
-    printf("Record not found\n");
+        temp = temp->next;
+    }
 }
