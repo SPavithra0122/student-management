@@ -4,15 +4,15 @@ void showList(SLL *head)
 {
     SLL *temp;
 
-    temp = head;
-
-    if(temp == NULL)
+    if(head == NULL)
     {
         printf("No records available\n");
         return;
     }
 
-    printf("\nRoll No\tName\t\tPercentage\n");
+    printf("\nRollno\tName\t\tMarks\n");
+
+    temp = head;
 
     while(temp != NULL)
     {
